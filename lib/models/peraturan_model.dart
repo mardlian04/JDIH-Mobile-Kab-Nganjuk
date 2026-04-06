@@ -19,6 +19,7 @@ class Peraturan {
   final String kodeTipe;
   final String kodeJenis;
   final String fileDownload;
+  final String urlabstrak;
   final String urlSampul;
   final String urlDownload;
   final String urlDetail;
@@ -47,6 +48,7 @@ class Peraturan {
     required this.kodeJenis,
     required this.fileDownload,
     required this.urlSampul,
+    required this.urlabstrak,
     required this.urlDownload,
     required this.urlDetail,
     required this.jumlahView,
@@ -82,6 +84,7 @@ class Peraturan {
       kodeTipe: validate(json['kode_tipe']),
       kodeJenis: validate(json['kode_jenis']),
       fileDownload: validate(json['fileDownload']),
+      urlabstrak: validate(json['urlabstrak']),
       urlSampul: validate(json['urlSampul']),
       urlDownload: validate(json['urlDownload']),
       urlDetail: validate(json['urlDetailPeraturan']),

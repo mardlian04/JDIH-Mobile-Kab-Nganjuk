@@ -86,7 +86,6 @@ class DetailActionButtons extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                // TITLE
                 Row(
                   children: [
                     Container(
@@ -124,7 +123,6 @@ class DetailActionButtons extends StatelessWidget {
     );
   }
 
-  // ================= LOADING =================
   Widget _buildLoadingIndicator() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
@@ -236,7 +234,6 @@ class DetailActionButtons extends StatelessWidget {
     );
   }
 
-  // ================= CARD BUTTON =================
   Widget _buildCardButton({
     required Color backgroundColor,
     required Color iconBg,

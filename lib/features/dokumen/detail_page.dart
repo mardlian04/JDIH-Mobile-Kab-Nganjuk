@@ -7,6 +7,7 @@ import 'pdf_viewer_page.dart';
 import './widgets/detail_info_card.dart';
 import './widgets/detail_action_buttons.dart';
 import './widgets/hero_section_widget.dart';
+import './widgets/abstrak_button_widget.dart';
 
 class DetailPage extends StatefulWidget {
   final Peraturan data;
@@ -333,6 +334,11 @@ class _DetailPageState extends State<DetailPage> {
                     child: Column(
                       children: [
                         DetailInfoCard(data: widget.data),
+                        const SizedBox(height: 24),
+                        AbstrakButtonWidget(
+                          urlAbstrak: widget.data.urlabstrak,
+                          fileName: widget.data.id.toString(),
+                        ),
                         const SizedBox(height: 24),
                         DetailActionButtons(
                           loading: loading,

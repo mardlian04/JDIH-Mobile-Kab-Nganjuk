@@ -8,7 +8,7 @@ import '../../../models/jenis_dokumen_model.dart';
 import '../../../core/services/api_service.dart';
 
 class PeraturanController {
-  // ================= DATA UTAMA =================
+  // Data Prokum
   List<Peraturan> allData = [];
   List<Peraturan> filteredData = [];
   List<Peraturan> paginatedData = [];
@@ -101,7 +101,7 @@ class PeraturanController {
     on TimeoutException catch (e) {
       debugPrint("TimeoutException: $e");
       isLoading = false;
-      errorMessage = 'Server tidak merespon';
+      errorMessage = 'Periksa Koneksi Anda';
       _showSnack(errorMessage!);
     }
 

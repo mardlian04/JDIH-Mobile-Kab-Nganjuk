@@ -71,7 +71,7 @@ class _AboutPageState extends State<AboutPage> {
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Aplikasi JDIH Mobile adalah platform digital yang menyediakan akses mudah dan cepat terhadap Jaringan Dokumentasi dan Informasi Hukum (JDIH) Kabupaten Nganjuk.',
+                      'Aplikasi JDIH Kab. Nganjuk adalah platform digital yang menyediakan akses mudah dan cepat terhadap Jaringan Dokumentasi dan Informasi Hukum (JDIH) Kabupaten Nganjuk.',
                       style: TextStyle(
                         fontSize: 14,
                         height: 1.6,
@@ -102,7 +102,7 @@ class _AboutPageState extends State<AboutPage> {
                   ContactItemWidget(
                     icon: Icons.email,
                     title: 'Email',
-                    subtitle: 'hukum@nganjukkab.go.id',
+                    subtitle: 'jdihnganjukkab@gmail.com',
                   ),
                   ContactItemWidget(
                     icon: Icons.language,

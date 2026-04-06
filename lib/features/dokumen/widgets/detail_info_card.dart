@@ -180,3 +180,6 @@ class DetailInfoCard extends StatelessWidget {
     );
   }
 }
+
+
+
