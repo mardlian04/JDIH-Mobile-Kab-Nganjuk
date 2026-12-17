@@ -4,8 +4,9 @@ import 'package:provider/provider.dart';
 import 'widgets/floating_bottom_bar_widget.dart';
 import 'widgets/bottom_nav_provider.dart';
 import 'splash_page.dart';
-import 'features/dokumen/peraturan_page.dart';
+import 'features/dokumen/dokumen_page.dart';
 import 'features/about/about_page.dart';
+import 'features/dokumen/pdf_viewer_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -36,6 +37,19 @@ class MyApp extends StatelessWidget {
           scaffoldBackgroundColor: Colors.grey[50],
         ),
         home: const SplashPage(),
+        onGenerateRoute: (settings) {
+          if (settings.name == '/pdf-viewer') {
+            final args = settings.arguments as Map<String, dynamic>;
+
+            return MaterialPageRoute(
+              builder: (_) => PdfViewerPage(
+                filePath: args['path'],
+                title: args['title'],
+              ),
+            );
+          }
+          return null;
+        },
       ),
     );
   }
@@ -55,7 +69,7 @@ class MainPage extends StatelessWidget {
             index: provider.currentIndex,
             children: const [
               HomePage(),
-              PeraturanPage(),
+              DokumenPage(),
               AboutPage(),
             ],
           ),

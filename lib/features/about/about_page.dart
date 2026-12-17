@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import './widgets/section_widget.dart';
 import './widgets/info_item_widget.dart';
 import './widgets/contact_item_widget.dart';
@@ -30,31 +31,35 @@ class _AboutPageState extends State<AboutPage> {
     }
   }
 
+  Future<void> _openPrivacyPolicy() async {
+    final Uri url = Uri.parse("https://jdih.nganjukkab.go.id/privacy_policy");
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      throw 'Tidak bisa membuka Privacy Policy';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.grey[50],
       appBar: AppBarWidget(isScrolled: _isScrolled),
-
       body: CustomScrollView(
         controller: _scrollController,
         slivers: [
           const SliverToBoxAdapter(
             child: HeroSectionWidget(
               title: "Tentang JDIH Mobile",
-              subtitle:
-              "Kabupaten Nganjuk",
+              subtitle: "Kabupaten Nganjuk",
             ),
           ),
-
           SliverList(
             delegate: SliverChildListDelegate([
               const SizedBox(height: 20),
               const SectionWidget(
                 title: 'Informasi Aplikasi',
                 children: [
-                  InfoItemWidget(label: 'Versi', value: '1.0.0'),
+                  InfoItemWidget(label: 'Versi', value: '1.0.4'),
                   InfoItemWidget(
                     label: 'Dikembangkan oleh',
                     value: 'Diskominfo Kab. Nganjuk',
@@ -62,9 +67,7 @@ class _AboutPageState extends State<AboutPage> {
                   InfoItemWidget(label: 'Tahun Rilis', value: '2026'),
                 ],
               ),
-
               const SizedBox(height: 24),
-
               SectionWidget(
                 title: 'Tentang Aplikasi',
                 children: [
@@ -82,9 +85,7 @@ class _AboutPageState extends State<AboutPage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 24),
-
               const SectionWidget(
                 title: 'Kontak',
                 children: [
@@ -111,16 +112,26 @@ class _AboutPageState extends State<AboutPage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 24),
-
+              SectionWidget(
+                title: 'Kepatuhan & Privasi',
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.privacy_tip, color: Colors.blue),
+                    title: const Text('Privacy Policy'),
+                    subtitle: const Text('Lihat kebijakan privasi aplikasi'),
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: _openPrivacyPolicy,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
               Center(
                 child: Text(
-                  '©2026 Dinas Komunikasi dan Infromatika Kab. Nganjuk',
+                  '©2026 Dinas Komunikasi dan Informatika Kab. Nganjuk',
                   style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                 ),
               ),
-
               const SizedBox(height: 20),
             ]),
           ),

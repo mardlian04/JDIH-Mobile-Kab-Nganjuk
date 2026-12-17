@@ -69,6 +69,7 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Colors.white,
         child: CustomScrollView(
           controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: HeroSectionWidget(
@@ -137,11 +138,13 @@ class _HomePageState extends State<HomePage> {
     switch (_controller.loadState) {
       case LoadState.loading:
         return const SliverFillRemaining(
+          hasScrollBody: false,
           child: LoadingStateWidget(),
         );
 
       case LoadState.noInternet:
         return SliverFillRemaining(
+          hasScrollBody: false,
           child: NoInternetWidget(
             onRetry: _controller.loadData,
           ),
@@ -149,6 +152,7 @@ class _HomePageState extends State<HomePage> {
 
       case LoadState.serverError:
         return SliverFillRemaining(
+          hasScrollBody: false,
           child: ServerErrorWidget(
             onRetry: _controller.loadData,
           ),
@@ -156,6 +160,7 @@ class _HomePageState extends State<HomePage> {
 
       case LoadState.empty:
         return SliverFillRemaining(
+          hasScrollBody: false,
           child: EmptyStateWidget(
             searchQuery: _controller.searchQuery,
             selectedJenis: _controller.selectedJenis,

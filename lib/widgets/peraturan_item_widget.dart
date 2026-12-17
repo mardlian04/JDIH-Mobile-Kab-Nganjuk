@@ -30,7 +30,7 @@ class PeraturanItemWidget extends StatelessWidget {
             textAlign: TextAlign.justify,
             style: const TextStyle(
               fontWeight: FontWeight.w600,
-              fontSize: 14.5,
+              fontSize: 13,
               height: 1.35,
             ),
           ),

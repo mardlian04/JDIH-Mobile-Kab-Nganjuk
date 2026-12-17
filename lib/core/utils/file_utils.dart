@@ -17,18 +17,29 @@ class FileUtils {
         return filePath;
       }
 
-      await Dio().download(
+      final dio = Dio();
+
+      await dio.download(
         url,
         filePath,
+        options: Options(
+          headers: {
+            "User-Agent": "Mozilla/5.0",
+            "Accept": "*/*",
+          },
+          responseType: ResponseType.bytes,
+          followRedirects: true,
+          receiveTimeout: const Duration(seconds: 60),
+        ),
         onReceiveProgress: (received, total) {
-          if (total != -1 && onProgress != null) {
+          if (total > 0 && onProgress != null) {
             onProgress(received / total);
           }
         },
       );
 
       return filePath;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../models/peraturan_model.dart';
+import 'package:flutter_html/flutter_html.dart';
 
 class DetailInfoCard extends StatelessWidget {
   final Peraturan data;
@@ -14,49 +15,46 @@ class DetailInfoCard extends StatelessWidget {
     return Column(
       children: [
         _buildTitleSection(),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
 
         _buildSectionCard(
           title: "Informasi Hukum",
           children: [
             _info("Jenis Peraturan", data.jenis),
-            _info("Nomor / Tahun", "${data.nomor}/${data.tahunPengundangan}"),
+            _info("Tipe Dokumen", data.tipeDokumen ?? "-"),
+            _info("T.E.U", 'Pemerintah ${data.tempatTerbit}'),
+            _info("Nomor", data.nomor),
+            _info("Tahun", data.tahunPengundangan),
             _info("Tanggal Penetapan", data.tanggalPenetapan),
+            _info("Tempat Penetapan", data.tempatTerbit),
+            _info("Tanggal Pengundangan", data.tanggalPengundangan),
             _info("Bahasa", data.bahasa),
+            _info("Singkatan Jenis", data.singkatanJenis),
             _info("Status", _formatStatus(data.status)),
-          ],
-        ),
-
-        const SizedBox(height: 16),
-
-        _buildSectionCard(
-          title: "Subjek dan Klasifikasi",
-          children: [
             _info("Subjek", data.jenis),
             _info("Bidang Hukum", data.bidangHukum ?? "-"),
-          ],
-        ),
-
-        const SizedBox(height: 16),
-
-        _buildSectionCard(
-          title: "Penetapan dan Pengundangan",
-          children: [
-            _info("Tempat Penetapan", data.tempatTerbit),
-            _info("Tanggal Penetapan", data.tanggalPenetapan),
-            _info("Tanggal Pengundangan", data.tanggalPengundangan),
             _info("Penandatangan", data.penandatangan ?? "-"),
-          ],
-        ),
-
-        const SizedBox(height: 16),
-
-        _buildSectionCard(
-          title: "Pihak Terkait",
-          children: [
-            _info("T.E.U", 'Pemerintah ${data.tempatTerbit}'),
+            _info("Lokasi", data.lokasi),
             _info("Sumber", data.sumber),
             _info("Pemrakarsa", data.pemrakarsa),
+            _info("Urusan Pemerintahan", data.urusanPemerintahan),
+          ],
+        ),
+
+        const SizedBox(height: 10),
+
+        _buildSectionCard(
+          title: "Peraturan Terkait",
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: (data.peraturanTerkait.isEmpty ||
+                  data.peraturanTerkait.join("").trim().isEmpty)
+                  ? const Text("Data Belum Tersedia")
+                  : Html(
+                data: data.peraturanTerkait.join(""),
+              ),
+            ),
           ],
         ),
       ],
@@ -65,14 +63,9 @@ class DetailInfoCard extends StatelessWidget {
 
   String _formatStatus(dynamic status) {
     if (status == null) return "Tidak Berlaku";
-
-    final value = status.toString().trim();
-
-    if (value == "1") {
-      return "Berlaku";
-    }
-
-    return "Tidak Berlaku";
+    return status.toString().trim() == "1"
+        ? "Berlaku"
+        : "Tidak Berlaku";
   }
 
   Widget _buildTitleSection() {
@@ -80,7 +73,7 @@ class DetailInfoCard extends StatelessWidget {
       title: "Judul Peraturan",
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Text(
             data.judul,
             textAlign: TextAlign.justify,
@@ -100,14 +93,14 @@ class DetailInfoCard extends StatelessWidget {
     required List<Widget> children,
   }) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
           )
         ],
       ),
@@ -116,29 +109,29 @@ class DetailInfoCard extends StatelessWidget {
           Container(
             width: double.infinity,
             padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             decoration: const BoxDecoration(
               color: Color(0xFF0D47A1),
               borderRadius:
-              BorderRadius.vertical(top: Radius.circular(14)),
+              BorderRadius.vertical(top: Radius.circular(8)),
             ),
             child: Text(
               title,
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
-                fontSize: 14,
+                fontSize: 13,
               ),
             ),
           ),
 
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: const BoxDecoration(
               color: Colors.white,
               borderRadius:
-              BorderRadius.vertical(bottom: Radius.circular(14)),
+              BorderRadius.vertical(bottom: Radius.circular(8)),
             ),
             child: Column(children: children),
           ),
@@ -150,27 +143,31 @@ class DetailInfoCard extends StatelessWidget {
   Widget _info(String label, String value) {
     return Padding(
       padding:
-      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 130,
+          Expanded(
+            flex: 4,
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 12.5,
                 color: Colors.black54,
               ),
             ),
           ),
-          const Text(":", style: TextStyle(fontSize: 13)),
-          const SizedBox(width: 10),
+          const Text(
+            ":",
+            style: TextStyle(fontSize: 12.5),
+          ),
+          const SizedBox(width: 6),
           Expanded(
+            flex: 6,
             child: Text(
               value,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -180,6 +177,3 @@ class DetailInfoCard extends StatelessWidget {
     );
   }
 }
-
-
-

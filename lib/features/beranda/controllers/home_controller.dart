@@ -30,6 +30,11 @@ class HomeController {
   final TextEditingController jenisController = TextEditingController();
   final TextEditingController tahunController = TextEditingController();
   final TextEditingController nomorController = TextEditingController();
+  final List<String> excludedJenis = [
+    'peraturan desa',
+    'peraturan kepala desa',
+    'keputusan kepala desa',
+  ];
 
   final VoidCallback onStateChanged;
   BuildContext? context;
@@ -45,7 +50,6 @@ class HomeController {
     this.context,
   });
 
-  /// INIT LISTENERS
   void initListeners() {
     searchController.addListener(() {
       search(searchController.text);
@@ -55,7 +59,6 @@ class HomeController {
     nomorController.addListener(applyFiltersFromInputs);
   }
 
-  /// LOAD DATA DARI API
   Future<void> loadData() async {
     loadState = LoadState.loading;
     onStateChanged();
@@ -64,10 +67,11 @@ class HomeController {
       final PeraturanResponse response = await ApiService.fetchPeraturan();
 
       allData = response.data;
+
       allData.sort((a, b) {
-        final yearA = int.tryParse(a.tahunPengundangan) ?? 0;
-        final yearB = int.tryParse(b.tahunPengundangan) ?? 0;
-        return yearB.compareTo(yearA);
+        final idA = int.tryParse(a.idData) ?? 0;
+        final idB = int.tryParse(b.idData) ?? 0;
+        return idB.compareTo(idA);
       });
 
       if (allData.isEmpty) {
@@ -78,12 +82,12 @@ class HomeController {
         return;
       }
 
-      filteredData = allData;
+      filteredData = allData.where((item) {
+        final jenis = item.jenis.toLowerCase();
+        return !excludedJenis.contains(jenis);
+      }).toList();
 
-      /// LIST JENIS PERATURAN
-      jenisOptions =
-          response.listJenis.map((e) => e.namaJenis).toList();
-      jenisOptions.sort();
+      jenisOptions = response.listJenis.map((e) => e.namaJenis).toList();
 
       loadState = LoadState.success;
 
@@ -97,13 +101,11 @@ class HomeController {
     }
   }
 
-  /// SEARCH
   void search(String value) {
     searchQuery = value;
     applyFilters();
   }
 
-  /// FILTER DARI INPUT
   void applyFiltersFromInputs() {
     selectedTahun =
     tahunController.text.trim().isEmpty ? null : tahunController.text.trim();
@@ -114,7 +116,6 @@ class HomeController {
     applyFilters();
   }
 
-  /// FILTER JENIS
   void onJenisChanged(String? value) {
     selectedJenis = value;
     jenisController.text = value ?? '';
@@ -122,7 +123,13 @@ class HomeController {
   }
 
   void applyFilters() {
+    final isSearching = isAnyFilterActive();
+
     filteredData = allData.where((item) {
+      if (!isSearching &&
+          item.jenis.toLowerCase() == 'peraturan desa') {
+        return false;
+      }
 
       final matchesKeyword = searchQuery.isEmpty ||
           item.judul.toLowerCase().contains(searchQuery.toLowerCase()) ||
@@ -145,16 +152,12 @@ class HomeController {
           matchesTahun;
     }).toList();
 
-    if (filteredData.isEmpty) {
-      loadState = LoadState.empty;
-    } else {
-      loadState = LoadState.success;
-    }
+    loadState =
+    filteredData.isEmpty ? LoadState.empty : LoadState.success;
 
     resetPagination();
   }
 
-  /// RESET PAGINATION
   void resetPagination() {
     currentPage = 1;
     _applyPagination();
@@ -192,7 +195,9 @@ class HomeController {
     tahunController.clear();
     nomorController.clear();
 
-    filteredData = allData;
+    filteredData = allData.where((item) {
+      return item.jenis.toLowerCase() != 'peraturan desa';
+    }).toList();
 
     loadState =
     filteredData.isEmpty ? LoadState.empty : LoadState.success;

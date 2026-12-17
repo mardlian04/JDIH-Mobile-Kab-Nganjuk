@@ -1,409 +1,222 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:open_file/open_file.dart';
 import '../../models/peraturan_model.dart';
-import '../../core/utils/file_utils.dart';
-import 'pdf_viewer_page.dart';
+import 'providers/detail_provider.dart';
+import './widgets/download_progress_widget.dart';
+import './widgets/stats_badge_widget.dart';
+import './widgets/cover_image_widget.dart';
 import './widgets/detail_info_card.dart';
 import './widgets/detail_action_buttons.dart';
 import './widgets/hero_section_widget.dart';
 import './widgets/abstrak_button_widget.dart';
 
-class DetailPage extends StatefulWidget {
+class DetailPage extends StatelessWidget {
   final Peraturan data;
 
-  const DetailPage({
-    super.key,
-    required this.data,
-  });
+  const DetailPage({super.key, required this.data});
 
-  @override
-  State<DetailPage> createState() => _DetailPageState();
-}
-
-class _DetailPageState extends State<DetailPage> {
-  String? localPath;
-  bool loading = false;
-  double downloadProgress = 0;
-  bool _initialLoading = true;
-
-  final ScrollController _scrollController = ScrollController();
-  bool isScrolled = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _initLoad(); // ✅ panggil loading awal
-
-    _scrollController.addListener(() {
-      if (_scrollController.offset > 200 && !isScrolled) {
-        setState(() => isScrolled = true);
-      } else if (_scrollController.offset <= 200 && isScrolled) {
-        setState(() => isScrolled = false);
-      }
-    });
-  }
-
-  // ✅ SIMULASI / TUNGGU API
   Future<void> _initLoad() async {
-    await Future.delayed(const Duration(seconds: 2));
-    // 👉 ganti dengan API call kalau ada
-
-    if (!mounted) return;
-
-    setState(() {
-      _initialLoading = false;
-    });
-  }
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  Future<void> openPdf() async {
-    setState(() {
-      loading = true;
-      downloadProgress = 0;
-    });
-
-    final path = await FileUtils.downloadPdf(
-      widget.data.urlDownload,
-      '${widget.data.id}.pdf',
-          (progress) {
-        setState(() {
-          downloadProgress = progress;
-        });
-      },
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      localPath = path;
-      loading = false;
-    });
-
-    if (path == null) {
-      _showSnack("Gagal membuka dokumen PDF", Colors.red);
-    } else {
-      _navigateToPdfViewer(path);
-    }
-  }
-
-  Future<void> downloadPdf() async {
-    setState(() {
-      loading = true;
-      downloadProgress = 0;
-    });
-
-    final path = await FileUtils.downloadPdf(
-      widget.data.urlDownload,
-      '${widget.data.id}.pdf',
-          (progress) {
-        setState(() {
-          downloadProgress = progress;
-        });
-      },
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      loading = false;
-      localPath = path;
-    });
-
-    if (path != null && File(path).existsSync()) {
-      _showSnack("PDF berhasil diunduh & dibuka", Colors.green);
-      await OpenFile.open(path);
-    } else {
-      _showSnack("Gagal mengunduh PDF", Colors.red);
-    }
-  }
-
-  void _viewDownloadedPdf() {
-    if (localPath != null) {
-      _navigateToPdfViewer(localPath!);
-    } else {
-      _showSnack("Dokumen belum diunduh.", Colors.orange);
-    }
-  }
-
-  void _navigateToPdfViewer(String filePath) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PdfViewerPage(
-          filePath: filePath,
-          title: widget.data.judul,
-        ),
-      ),
-    );
-  }
-
-  void _showSnack(String msg, Color color) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: color,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  Widget _buildDownloadProgress() {
-    if (!loading) return const SizedBox();
-
-    return Container(
-      margin: const EdgeInsets.only(top: 20),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.blue.shade50,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Mengunduh Dokumen...",
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 10),
-          LinearProgressIndicator(
-            value: downloadProgress,
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "${(downloadProgress * 100).toStringAsFixed(0)} %",
-            style: const TextStyle(fontWeight: FontWeight.w500),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _badge(IconData icon, String value, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 6),
-          Text(
-            "$value $label",
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsBadges() {
-    final viewCount = widget.data.jumlahView;
-    final downloadCount = widget.data.jumlahDownload;
-    return Center(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _badge(Icons.remove_red_eye_rounded, viewCount.toString(),
-              "Dilihat", Colors.blue),
-          const SizedBox(width: 20),
-          _badge(Icons.download_rounded, downloadCount.toString(),
-              "Diunduh", Colors.green),
-        ],
-      ),
-    );
-  }
-
-  Widget _sampulGambar() {
-    final coverUrl = widget.data.urlSampul;
-    final bool hasImage = coverUrl.trim().isNotEmpty;
-    if (!hasImage) return const SizedBox();
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Center(
-              child: GestureDetector(
-                onTap: () {
-                  _coverPreview(coverUrl);
-                },
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.network(
-                    coverUrl,
-                    height: 280,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _imagePlaceholder(),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _imagePlaceholder() {
-    return Container(
-      color: Colors.grey.shade200,
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(
-            Icons.image_not_supported_rounded,
-            size: 50,
-            color: Colors.grey,
-          ),
-          SizedBox(height: 10),
-          Text(
-            "Sampul gambar tidak tersedia",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _coverPreview(String url) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          backgroundColor: Colors.black,
-          appBar: AppBar(backgroundColor: Colors.black),
-          body: Center(
-            child: InteractiveViewer(
-              child: Image.network(url),
-            ),
-          ),
-        ),
-      ),
-    );
+    await Future.delayed(const Duration(milliseconds: 800));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[50],
-      body: Stack(
-        children: [
-          CustomScrollView(
-            controller: _scrollController,
-            slivers: [
-              SliverToBoxAdapter(
-                child: HeroSectionWidget(
-                  title: "Detail Dokumen Hukum",
-                  subtitle: widget.data.jenis,
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(24)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        DetailInfoCard(data: widget.data),
-                        const SizedBox(height: 24),
-                        AbstrakButtonWidget(
-                          urlAbstrak: widget.data.urlabstrak,
-                          fileName: widget.data.id.toString(),
-                        ),
-                        const SizedBox(height: 24),
-                        DetailActionButtons(
-                          loading: loading,
-                          localPath: localPath,
-                          onOpenPdf: openPdf,
-                          onDownloadPdf: downloadPdf,
-                          onViewDownloadedPdf: _viewDownloadedPdf,
-                        ),
-                        _buildDownloadProgress(),
-                        const SizedBox(height: 30),
-                        _buildStatsBadges(),
-                        const SizedBox(height: 30),
-                        if (widget.data.urlSampul.isNotEmpty)
-                          _sampulGambar(),
-                      ],
+    return FutureBuilder(
+      future: _initLoad(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text(
+                    "Memuat data...",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ),
-                ),
+                  )
+                ],
               ),
-            ],
-          ),
+            ),
+          );
+        }
 
-          if (_initialLoading)
-            Container(
-              color: Colors.white,
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text(
-                      "Sedang memuat...",
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+        return ChangeNotifierProvider(
+          create: (_) => DetailProvider(),
+          child: Scaffold(
+            backgroundColor: Colors.grey[50],
+            body: Stack(
+              children: [
+                Consumer<DetailProvider>(
+                  builder: (context, provider, _) {
+                    return CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: HeroSectionWidget(
+                            title: "Detail Dokumen Hukum",
+                            subtitle: data.jenis,
+                          ),
+                        ),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              children: [
+                                DetailInfoCard(data: data),
+                                const SizedBox(height: 20),
+                                AbstrakButtonWidget(
+                                  urlAbstrak: data.urlabstrak,
+                                  fileName: data.id.toString(),
+                                ),
+                                const SizedBox(height: 20),
+                                DetailActionButtons(
+                                  loading: provider.loading,
+                                  localPath: provider.localPath,
+                                  onOpenPdf: () async {
+                                    final path =
+                                    await provider.openPdf(data);
+                                    if (!context.mounted) return;
+                                    if (path == null) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content:
+                                          Text("Gagal membuka PDF"),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    Navigator.pushNamed(
+                                      context,
+                                      '/pdf-viewer',
+                                      arguments: {
+                                        "path": path,
+                                        "title": data.judul,
+                                      },
+                                    );
+                                  },
+                                  onDownloadPdf: () async {
+                                    final messenger =
+                                    ScaffoldMessenger.of(context);
+
+                                    final path =
+                                    await provider.downloadPdf(data);
+
+                                    if (!context.mounted) return;
+
+                                    if (path == null) {
+                                      messenger.showSnackBar(
+                                        const SnackBar(
+                                            content:
+                                            Text("Gagal download")),
+                                      );
+                                      return;
+                                    }
+
+                                    messenger.showSnackBar(
+                                      const SnackBar(
+                                          content: Text(
+                                              "PDF berhasil diunduh")),
+                                    );
+
+                                    final result =
+                                    await OpenFile.open(path);
+
+                                    if (result.type != ResultType.done) {
+                                      messenger.showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                "Tidak bisa membuka file")),
+                                      );
+                                    }
+                                  },
+                                  onViewDownloadedPdf: () async {
+                                    if (provider.localPath == null) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content:
+                                          Text("Belum ada file"),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    final file =
+                                    File(provider.localPath!);
+                                    final exists =
+                                    await file.exists();
+                                    if (!context.mounted) return;
+                                    if (!exists) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                              "File tidak ditemukan"),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    await OpenFile.open(
+                                        provider.localPath!);
+                                  },
+                                ),
+                                DownloadProgressWidget(
+                                  loading: provider.loading,
+                                  progress:
+                                  provider.downloadProgress,
+                                ),
+                                const SizedBox(height: 30),
+                                StatsBadgeWidget(
+                                  view: data.jumlahView,
+                                  download: data.jumlahDownload,
+                                ),
+                                const SizedBox(height: 30),
+                                CoverImageWidget(
+                                  url: data.urlSampul,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 10,
+                  left: 16,
+                  child: Material(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(14),
+                    elevation: 4,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () =>
+                          Navigator.of(context).maybePop(),
+                      child: const Padding(
+                        padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          size: 18,
+                          color: Colors.black87,
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
-            left: 16,
-            child: Material(
-              color: Colors.white.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(14),
-              elevation: 4,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => Navigator.pop(context),
-                child: const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: Icon(
-                    Icons.arrow_back_ios_new,
-                    size: 18,
-                    color: Colors.black87,
                   ),
                 ),
-              ),
+              ],
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

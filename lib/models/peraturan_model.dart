@@ -3,6 +3,7 @@ class Peraturan {
   final String tahunPengundangan;
   final String tanggalPengundangan;
   final String tanggalPenetapan;
+  final String urusanPemerintahan;
   final String jenis;
   final String singkatanJenis;
   final String nomor;
@@ -15,9 +16,11 @@ class Peraturan {
   final String? bidangHukum;
   final String? abstrak;
   final String? penandatangan;
-  final String? tipedokumen;
+  final String? tipeDokumen;
+  final String createAt;
   final String kodeTipe;
   final String kodeJenis;
+  final String lokasi;
   final String fileDownload;
   final String urlabstrak;
   final String urlSampul;
@@ -25,12 +28,14 @@ class Peraturan {
   final String urlDetail;
   final int jumlahView;
   final int jumlahDownload;
+  final List<String> peraturanTerkait;
 
   Peraturan({
     required this.idData,
     required this.tahunPengundangan,
     required this.tanggalPengundangan,
     required this.tanggalPenetapan,
+    required this.urusanPemerintahan,
     required this.jenis,
     required this.pemrakarsa,
     required this.nomor,
@@ -43,9 +48,11 @@ class Peraturan {
     this.bidangHukum,
     this.abstrak,
     this.penandatangan,
-    this.tipedokumen,
+    required this.tipeDokumen,
+    required this.createAt,
     required this.kodeTipe,
     required this.kodeJenis,
+    required this.lokasi,
     required this.fileDownload,
     required this.urlSampul,
     required this.urlabstrak,
@@ -53,6 +60,7 @@ class Peraturan {
     required this.urlDetail,
     required this.jumlahView,
     required this.jumlahDownload,
+    required this.peraturanTerkait,
   });
 
   factory Peraturan.fromJson(Map<String, dynamic> json) {
@@ -62,12 +70,21 @@ class Peraturan {
       }
       return value.toString();
     }
-    
+
+    List<String> parseTerkait(dynamic terkait) {
+      if (terkait == null) return [];
+      if (terkait is List) {
+        return terkait.map((e) => e.toString()).toList();
+      }
+      return [terkait.toString()];
+    }
+
     return Peraturan(
       idData: validate(json['idData']),
       tahunPengundangan: validate(json['tahun_pengundangan']),
       tanggalPengundangan: validate(json['tanggal_pengundangan']),
       tanggalPenetapan: validate(json['tgl_penetapan']),
+      urusanPemerintahan: validate(json['urusan_pemerintahan']),
       singkatanJenis: validate(json['singkatanJenis']),
       jenis: validate(json['jenis']),
       nomor: validate(json['noPeraturan']),
@@ -80,8 +97,10 @@ class Peraturan {
       bidangHukum: validate(json['bidangHukum']),
       abstrak: validate(json['abstrak']),
       penandatangan: validate(json['penandatangan']),
-      tipedokumen: validate(json['tipe_dokumen']),
+      tipeDokumen: validate(json['tipe_dokumen']),
+      createAt: validate(json['create_at']),
       kodeTipe: validate(json['kode_tipe']),
+      lokasi: validate(json['lokasi']),
       kodeJenis: validate(json['kode_jenis']),
       fileDownload: validate(json['fileDownload']),
       urlabstrak: validate(json['urlabstrak']),
@@ -90,6 +109,7 @@ class Peraturan {
       urlDetail: validate(json['urlDetailPeraturan']),
       jumlahView: int.tryParse(json['jml_view'].toString()) ?? 0,
       jumlahDownload: int.tryParse(json['jml_download'].toString()) ?? 0,
+      peraturanTerkait: parseTerkait(json['peraturan_terkait']),
     );
   }
 

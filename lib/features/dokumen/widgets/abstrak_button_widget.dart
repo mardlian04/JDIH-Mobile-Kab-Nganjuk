@@ -21,6 +21,9 @@ class _AbstrakButtonWidgetState extends State<AbstrakButtonWidget> {
   bool loading = false;
   double progress = 0;
 
+  final Color primaryColor = const Color(0xFF2563EB);
+  final Color accentColor = const Color(0xFFF59E0B);
+
   Future<void> _openAbstrak() async {
     if (widget.urlAbstrak.trim().isEmpty) {
       _showSnack("Abstrak tidak tersedia", Colors.orange);
@@ -32,22 +35,27 @@ class _AbstrakButtonWidgetState extends State<AbstrakButtonWidget> {
       progress = 0;
     });
 
-    final path = await FileUtils.downloadPdf(
-      widget.urlAbstrak,
-      "${widget.fileName}_abstrak.pdf",
-          (p) {
-        setState(() => progress = p);
-      },
-    );
+    try {
+      final path = await FileUtils.downloadPdf(
+        widget.urlAbstrak,
+        "${widget.fileName}_abstrak.pdf",
+            (p) {
+          setState(() => progress = p);
+        },
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() => loading = false);
+      setState(() => loading = false);
 
-    if (path != null && File(path).existsSync()) {
-      await OpenFile.open(path);
-    } else {
-      _showSnack("Gagal membuka abstrak", Colors.red);
+      if (path != null && File(path).existsSync()) {
+        await OpenFile.open(path);
+      } else {
+        _showSnack("Gagal membuka abstrak", Colors.red);
+      }
+    } catch (e) {
+      if (mounted) setState(() => loading = false);
+      _showSnack("Terjadi kesalahan sistem", Colors.red);
     }
   }
 
@@ -63,80 +71,98 @@ class _AbstrakButtonWidgetState extends State<AbstrakButtonWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF0D47A1),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 4,
+              height: 18,
+              decoration: BoxDecoration(
+                color: accentColor,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            child: const Text(
+            const SizedBox(width: 8),
+            Text(
               "Abstrak",
               style: TextStyle(
-                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Material(
+          color: primaryColor,
+          borderRadius: BorderRadius.circular(12),
+          elevation: 2,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: loading ? null : _openAbstrak,
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (loading)
+                    const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  else
+                    const Icon(
+                      Icons.picture_as_pdf_outlined,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                  const SizedBox(width: 10),
+                  Text(
+                    loading ? "Memuat Dokumen..." : "Lihat Abstrak",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (loading) ...[
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              backgroundColor: Colors.grey.shade200,
+              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              "${(progress * 100).toStringAsFixed(0)}%",
+              style: const TextStyle(
+                fontSize: 11,
+                color: Colors.grey,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
-
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                OutlinedButton.icon(
-                  onPressed: loading ? null : _openAbstrak,
-                  icon: const Icon(
-                    Icons.picture_as_pdf,
-                    color: Color(0xFF0D47A1),
-                  ),
-                  label: const Text(
-                    "Lihat Abstrak",
-                    style: TextStyle(
-                      color: Color(0xFF0D47A1),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF0D47A1)),
-                    backgroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-
-                if (loading) ...[
-                  const SizedBox(height: 12),
-                  LinearProgressIndicator(value: progress),
-                  const SizedBox(height: 6),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      "${(progress * 100).toStringAsFixed(0)}%",
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
         ],
-      ),
+      ],
     );
   }
 }

@@ -65,6 +65,12 @@ class _PeraturanByJenisPageState
         widget.jenis.toLowerCase())
         .toList();
 
+    dataJenis.sort((a, b) {
+      final dateA = DateTime.tryParse(a.tanggalPengundangan) ?? DateTime(1900);
+      final dateB = DateTime.tryParse(b.tanggalPengundangan) ?? DateTime(1900);
+      return dateB.compareTo(dateA);
+    });
+
     _applySearch("");
 
     setState(() {});
@@ -124,16 +130,14 @@ class _PeraturanByJenisPageState
       child: CustomScrollView(
         controller: _scrollController,
         slivers: [
-          /// HERO
           SliverToBoxAdapter(
             child: HeroSectionWidget(
               title: widget.jenis,
               subtitle:
-              "Daftar dokumen ${widget.jenis}",
+              "Daftar Dokumen ${widget.jenis}",
             ),
           ),
 
-          /// SEARCH BAR
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -144,7 +148,6 @@ class _PeraturanByJenisPageState
             ),
           ),
 
-          /// RESULT HEADER
           SliverToBoxAdapter(
             child: ResultHeaderWidget(
               filteredCount: filteredData.length,
@@ -152,7 +155,6 @@ class _PeraturanByJenisPageState
             ),
           ),
 
-          /// LIST
           if (filteredData.isEmpty)
             const SliverFillRemaining(
               child: Center(

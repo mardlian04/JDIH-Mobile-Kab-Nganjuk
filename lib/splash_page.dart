@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'main.dart';
 
 class SplashPage extends StatefulWidget {
@@ -16,12 +17,10 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> _navigateToMain() async {
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.delayed(const Duration(seconds: 3));
     if (mounted) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const MainPage(),
-        ),
+        MaterialPageRoute(builder: (context) => const MainPage()),
       );
     }
   }
@@ -29,70 +28,66 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.blue[500]!,
-              Colors.blue[500]!,
-            ],
+      backgroundColor: const Color(0xFF3257BE),
+      body: Stack(
+        children: [
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40.0),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Transform.translate(
+                    offset: const Offset(4, 4),
+                    child: Image.asset(
+                      'assets/logojdih.png',
+                      fit: BoxFit.contain,
+                      color: Colors.black.withValues(alpha: 0.3),
+                      colorBlendMode: BlendMode.srcIn,
+                    ),
+                  ),
+                  Image.asset(
+                    'assets/logojdih.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.gavel,
+                        size: 100,
+                        color: Colors.white,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black26,
+                            blurRadius: 10,
+                            offset: Offset(4, 4),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/logojdih.png',
-                width: 170,
-                height: 170,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.gavel,
-                    size: 100,
-                    color: Colors.white,
-                  );
-                },
-              ),
-
-              const SizedBox(height: 30),
-
-              const Text(
-                'JDIH Mobile',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  letterSpacing: 1,
+          Positioned(
+            bottom: 60,
+            left: 0,
+            right: 0,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(
+                  width: 35,
+                  height: 35,
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    strokeWidth: 3,
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                'Pemerintah Kabupaten Nganjuk',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.white.withValues(alpha: 0.9),
-                  letterSpacing: 0.5,
-                ),
-              ),
-
-              const SizedBox(height: 50),
-
-              const CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                strokeWidth: 3,
-              ),
-            ],
+                const SizedBox(height: 50),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
